@@ -15,11 +15,8 @@ final class SwiftDataVisitRepository: VisitRepository {
         try commit()
     }
 
-    func fetchVisits(in interval: DateInterval) throws -> [Visit] {
-        let start = interval.start
-        let end = interval.end
+    func fetchVisits() throws -> [Visit] {
         let query = FetchDescriptor<VisitEntity>(
-            predicate: #Predicate { $0.createdAt >= start && $0.createdAt < end },
             sortBy: [SortDescriptor(\.createdAt, order: .reverse)]
         )
         return try context.fetch(query).map { try $0.visit() }

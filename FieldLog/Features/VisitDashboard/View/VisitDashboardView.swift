@@ -2,6 +2,7 @@ import SwiftUI
 
 struct VisitDashboardView: View {
     @Environment(\.scenePhase) private var phase
+    @State private var expandedDays: Set<Date> = []
     @Bindable var model: VisitDashboardViewModel
     let logVisit: () -> Void
 
@@ -18,21 +19,37 @@ struct VisitDashboardView: View {
                 }
                 if model.loadFailed {
                     Button("Couldn’t load visits. Try again") { model.reload() }
-                } else if model.visits.isEmpty {
-                    ContentUnavailableView("No visits yet", systemImage: "storefront",
-                                           description: Text("Your visits will appear here as you log them."))
-                        .listRowBackground(Color.clear)
                 } else {
-                    summary
-                        .listRowInsets(EdgeInsets())
-                        .listRowBackground(Color.clear)
-                    Section("Visit log") {
-                        ForEach(model.visits) { visit in
-                            VisitRowView(visit: visit, uploading: model.sync.uploadingID == visit.id)
+                    Section {
+                        summary
+                            .listRowInsets(EdgeInsets())
+                            .listRowBackground(Color.clear)
+                    }
+                    Section("Today") {
+                        if model.log.today.visits.isEmpty {
+                            Text("No visits yet today").foregroundStyle(.secondary)
+                        }
+                        rows(model.log.today.visits)
+                    }
+                    ForEach(model.log.history) { day in
+                        Section {
+                            DisclosureGroup(isExpanded: expansion(for: day.id)) {
+                                rows(day.visits)
+                            } label: {
+                                HStack {
+                                    Text(day.title).font(.subheadline.weight(.semibold))
+                                    Spacer()
+                                    Text(day.visits.count, format: .number)
+                                        .font(.subheadline.monospacedDigit())
+                                        .foregroundStyle(.secondary)
+                                }
+                                .padding(.vertical, 4)
+                            }
                         }
                     }
                 }
             }
+            .listSectionSpacing(14)
             .safeAreaInset(edge: .bottom) {
                 Button(action: logVisit) {
                     Label("Log visit", systemImage: "plus")
@@ -45,7 +62,7 @@ struct VisitDashboardView: View {
                 .padding(.vertical, 10)
                 .background(.bar)
             }
-            .navigationTitle("Today’s visits")
+            .navigationTitle("Visits")
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     Menu {
@@ -67,10 +84,25 @@ struct VisitDashboardView: View {
         }
     }
 
+    private func expansion(for date: Date) -> Binding<Bool> {
+        Binding {
+            expandedDays.contains(date)
+        } set: { expanded in
+            if expanded { expandedDays.insert(date) }
+            else { expandedDays.remove(date) }
+        }
+    }
+
+    private func rows(_ visits: [Visit]) -> some View {
+        ForEach(visits) { visit in
+            VisitRowView(visit: visit, uploading: model.sync.uploadingID == visit.id)
+        }
+    }
+
     private var summary: some View {
-        let counts = VisitSummary(visits: model.visits)
+        let counts = VisitSummary(visits: model.log.today.visits)
         return VStack(alignment: .leading, spacing: 16) {
-            Label(model.date.formatted(.dateTime.weekday(.wide).day().month(.wide)), systemImage: "calendar")
+            Label(model.log.today.id.formatted(.dateTime.weekday(.wide).day().month(.wide)), systemImage: "calendar")
                 .font(.subheadline.weight(.medium))
             HStack(alignment: .top, spacing: 12) {
                 metric("Visits", counts.total)

@@ -11,7 +11,6 @@ import Testing
     try SwiftDataVisitRepository(container: container).save(visit)
 
     let reader = SwiftDataVisitRepository(container: container)
-    let day = try #require(Calendar.current.dateInterval(of: .day, for: date))
-    #expect(try reader.fetchVisits(in: day) == [visit])
+    #expect(try reader.fetchVisits() == [visit])
     #expect(try reader.fetchUnsyncedVisits() == [visit])
 }
