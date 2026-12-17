@@ -2,9 +2,16 @@ import SwiftUI
 
 @main
 struct FieldLogApp: App {
+    private let dependencies = try? AppDependencies()
+
     var body: some Scene {
         WindowGroup {
-            ContentUnavailableView("No visits today", systemImage: "storefront")
+            if let dependencies {
+                VisitDashboardView(dependencies: dependencies)
+            } else {
+                ContentUnavailableView("Storage unavailable", systemImage: "externaldrive.badge.exclamationmark",
+                                       description: Text("Check available space and reopen FieldLog."))
+            }
         }
     }
 }
