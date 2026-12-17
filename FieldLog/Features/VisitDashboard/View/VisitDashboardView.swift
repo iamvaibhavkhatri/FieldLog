@@ -2,12 +2,20 @@ import SwiftUI
 
 struct VisitDashboardView: View {
     @Environment(\.scenePhase) private var phase
-    let model: VisitDashboardViewModel
+    @Bindable var model: VisitDashboardViewModel
     let logVisit: () -> Void
 
     var body: some View {
         NavigationStack {
             List {
+                if model.isOffline {
+                    Label("Simulated offline. Visits are saved here and will sync when back online.",
+                          systemImage: "wifi.slash")
+                        .font(.subheadline)
+                        .listRowBackground(Color.orange.opacity(0.14))
+                } else if model.sync.storageError {
+                    Button("Sync couldn’t access storage. Retry") { model.refresh() }
+                }
                 if model.loadFailed {
                     Button("Couldn’t load visits. Try again") { model.reload() }
                 } else if model.visits.isEmpty {
@@ -20,7 +28,7 @@ struct VisitDashboardView: View {
                         .listRowBackground(Color.clear)
                     Section("Visit log") {
                         ForEach(model.visits) { visit in
-                            VisitRowView(visit: visit)
+                            VisitRowView(visit: visit, uploading: model.sync.uploadingID == visit.id)
                         }
                     }
                 }
@@ -38,9 +46,20 @@ struct VisitDashboardView: View {
                 .background(.bar)
             }
             .navigationTitle("Today’s visits")
-            .refreshable { model.reload() }
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Menu {
+                        Toggle("Simulate Offline", isOn: $model.isOffline)
+                    } label: {
+                        Label("Sync options", systemImage: "ellipsis")
+                    }
+                }
+            }
+            .refreshable { model.refresh() }
+            .onChange(of: model.sync.revision) { model.reload() }
             .onChange(of: phase, initial: true) {
-                if phase == .active { model.reload() }
+                if phase == .active { model.refresh() }
+                if phase == .background { model.sync.pause() }
             }
             .onReceive(NotificationCenter.default.publisher(for: .NSCalendarDayChanged)) { _ in
                 model.reload()

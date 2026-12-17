@@ -8,8 +8,26 @@ final class VisitDashboardViewModel {
     private(set) var date = Date.now
     private(set) var loadFailed = false
 
-    init(repository: any VisitRepository) {
-        self.repository = repository
+    let sync: VisitSyncService
+    private let client: MockVisitSyncClient
+
+    init(dependencies: AppDependencies) {
+        repository = dependencies.repository
+        sync = dependencies.sync
+        client = dependencies.client
+    }
+
+    var isOffline: Bool {
+        get { client.isOffline }
+        set {
+            client.isOffline = newValue
+            if newValue { sync.pause() } else { refresh() }
+        }
+    }
+
+    func refresh() {
+        reload()
+        if !isOffline { sync.requestSync() }
     }
 
     func reload() {

@@ -7,7 +7,7 @@ struct AppRootView: View {
 
     init(dependencies: AppDependencies) {
         self.dependencies = dependencies
-        _dashboard = State(initialValue: VisitDashboardViewModel(repository: dependencies.repository))
+        _dashboard = State(initialValue: VisitDashboardViewModel(dependencies: dependencies))
     }
 
     var body: some View {
@@ -17,7 +17,7 @@ struct AppRootView: View {
         .sheet(isPresented: $router.showingLogVisit) {
             LogVisitView(repository: dependencies.repository) {
                 router.showingLogVisit = false
-                dashboard.reload()
+                dashboard.refresh()
             }
         }
     }
