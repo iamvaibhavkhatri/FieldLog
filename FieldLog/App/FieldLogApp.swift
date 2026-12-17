@@ -7,7 +7,7 @@ struct FieldLogApp: App {
     var body: some Scene {
         WindowGroup {
             if let dependencies {
-                VisitDashboardView(dependencies: dependencies)
+                AppRootView(dependencies: dependencies)
             } else {
                 ContentUnavailableView("Storage unavailable", systemImage: "externaldrive.badge.exclamationmark",
                                        description: Text("Check available space and reopen FieldLog."))

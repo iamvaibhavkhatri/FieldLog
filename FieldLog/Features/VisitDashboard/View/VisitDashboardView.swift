@@ -2,11 +2,8 @@ import SwiftUI
 
 struct VisitDashboardView: View {
     @Environment(\.scenePhase) private var phase
-    @State private var model: VisitDashboardViewModel
-
-    init(dependencies: AppDependencies) {
-        _model = State(initialValue: VisitDashboardViewModel(repository: dependencies.repository))
-    }
+    let model: VisitDashboardViewModel
+    let logVisit: () -> Void
 
     var body: some View {
         NavigationStack {
@@ -27,6 +24,18 @@ struct VisitDashboardView: View {
                         }
                     }
                 }
+            }
+            .safeAreaInset(edge: .bottom) {
+                Button(action: logVisit) {
+                    Label("Log visit", systemImage: "plus")
+                        .font(.headline)
+                        .frame(maxWidth: .infinity, minHeight: 32)
+                }
+                .buttonStyle(.borderedProminent)
+                .controlSize(.large)
+                .padding(.horizontal, 20)
+                .padding(.vertical, 10)
+                .background(.bar)
             }
             .navigationTitle("Today’s visits")
             .refreshable { model.reload() }
