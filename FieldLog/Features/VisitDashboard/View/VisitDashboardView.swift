@@ -9,11 +9,11 @@ struct VisitDashboardView: View {
     var body: some View {
         NavigationStack {
             List {
-                if model.isOffline {
+                if let title = model.offlineTitle {
                     HStack(spacing: 12) {
                         Image(systemName: "wifi.slash").foregroundStyle(.orange)
                         VStack(alignment: .leading, spacing: 3) {
-                            Text("Simulated offline").font(.subheadline.weight(.semibold))
+                            Text(title).font(.subheadline.weight(.semibold))
                             Text("Saved locally. Sync resumes when online.")
                                 .font(.footnote).foregroundStyle(.secondary)
                         }
@@ -81,7 +81,7 @@ struct VisitDashboardView: View {
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     Menu {
-                        Toggle("Simulate Offline", isOn: $model.isOffline)
+                        Toggle("Simulate Offline", isOn: $model.simulateOffline)
                     } label: {
                         Label("Sync options", systemImage: "ellipsis")
                     }
@@ -90,8 +90,8 @@ struct VisitDashboardView: View {
             .refreshable { model.refresh() }
             .onChange(of: model.sync.revision) { model.reload() }
             .onChange(of: phase, initial: true) {
-                if phase == .active { model.refresh() }
-                if phase == .background { model.sync.pause() }
+                if phase == .active { model.activate() }
+                if phase == .background { model.deactivate() }
             }
             .onReceive(NotificationCenter.default.publisher(for: .NSCalendarDayChanged)) { _ in
                 model.reload()

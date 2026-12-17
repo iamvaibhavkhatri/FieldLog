@@ -8,25 +8,43 @@ final class VisitDashboardViewModel {
     private(set) var loadFailed = false
 
     let sync: VisitSyncService
-    private let client: MockVisitSyncClient
+    private let network: NetworkMonitor
+    private static let offlineKey = "simulateOffline"
+    var simulateOffline = UserDefaults.standard.bool(forKey: offlineKey) {
+        didSet {
+            UserDefaults.standard.set(simulateOffline, forKey: Self.offlineKey)
+            updateSync()
+        }
+    }
 
     init(dependencies: AppDependencies) {
         repository = dependencies.repository
         sync = dependencies.sync
-        client = dependencies.client
+        network = dependencies.network
     }
 
-    var isOffline: Bool {
-        get { client.isOffline }
-        set {
-            client.isOffline = newValue
-            if newValue { sync.pause() } else { refresh() }
-        }
+    var offlineTitle: String? {
+        if simulateOffline { return "Simulated offline" }
+        return network.isConnected == false ? "No network connection" : nil
+    }
+
+    func activate() {
+        network.start { [weak self] in self?.updateSync() }
+        refresh()
+    }
+
+    func deactivate() {
+        network.stop()
+        sync.pause()
+    }
+
+    private func updateSync() {
+        sync.requestSync(isConnected: network.isConnected, simulateOffline: simulateOffline)
     }
 
     func refresh() {
         reload()
-        if !isOffline { sync.requestSync() }
+        updateSync()
     }
 
     func reload() {

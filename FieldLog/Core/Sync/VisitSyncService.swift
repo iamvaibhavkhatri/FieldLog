@@ -29,7 +29,12 @@ final class VisitSyncService {
     }
 
     @discardableResult
-    func requestSync() -> Task<Void, Never> {
+    func requestSync(isConnected: Bool?, simulateOffline: Bool) -> Task<Void, Never>? {
+        // Until iOS delivers the first path, keep visits safely queued.
+        guard isConnected == true, !simulateOffline else {
+            pause()
+            return nil
+        }
         retry?.cancel()
         attempt = 0
         return enqueue()
@@ -63,6 +68,7 @@ final class VisitSyncService {
                 let status: SyncStatus
                 do {
                     try await client.sync(visit)
+                    try Task.checkCancellation()
                     status = .synced
                 } catch {
                     try Task.checkCancellation()
