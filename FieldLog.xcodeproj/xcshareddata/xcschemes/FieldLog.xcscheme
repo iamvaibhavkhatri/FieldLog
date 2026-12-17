@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Scheme version="1.7">
+  <BuildAction parallelizeBuildables="YES" buildImplicitDependencies="YES">
+    <BuildActionEntries>
+      <BuildActionEntry buildForTesting="YES" buildForRunning="YES" buildForProfiling="YES" buildForArchiving="YES" buildForAnalyzing="YES">
+        <BuildableReference BuildableIdentifier="primary" BlueprintIdentifier="93A2744530D3E24D00F84234" BuildableName="FieldLog.app" BlueprintName="FieldLog" ReferencedContainer="container:FieldLog.xcodeproj"/>
+      </BuildActionEntry>
+    </BuildActionEntries>
+  </BuildAction>
+  <TestAction buildConfiguration="Debug"><Testables><TestableReference skipped="NO"><BuildableReference BuildableIdentifier="primary" BlueprintIdentifier="93A2745430D3E25400F84234" BuildableName="FieldLogTests.xctest" BlueprintName="FieldLogTests" ReferencedContainer="container:FieldLog.xcodeproj"/></TestableReference><TestableReference skipped="NO"><BuildableReference BuildableIdentifier="primary" BlueprintIdentifier="93A2745E30D3E25400F84234" BuildableName="FieldLogUITests.xctest" BlueprintName="FieldLogUITests" ReferencedContainer="container:FieldLog.xcodeproj"/></TestableReference></Testables></TestAction>
+  <LaunchAction buildConfiguration="Debug"><BuildableProductRunnable runnableDebuggingMode="0"><BuildableReference BuildableIdentifier="primary" BlueprintIdentifier="93A2744530D3E24D00F84234" BuildableName="FieldLog.app" BlueprintName="FieldLog" ReferencedContainer="container:FieldLog.xcodeproj"/></BuildableProductRunnable></LaunchAction>
+  <ProfileAction buildConfiguration="Release"><BuildableProductRunnable runnableDebuggingMode="0"><BuildableReference BuildableIdentifier="primary" BlueprintIdentifier="93A2744530D3E24D00F84234" BuildableName="FieldLog.app" BlueprintName="FieldLog" ReferencedContainer="container:FieldLog.xcodeproj"/></BuildableProductRunnable></ProfileAction>
+  <AnalyzeAction buildConfiguration="Debug"/>
+  <ArchiveAction buildConfiguration="Release"/>
+</Scheme>
