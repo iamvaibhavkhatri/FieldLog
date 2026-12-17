@@ -63,6 +63,7 @@ final class VisitSyncService {
                 let status: SyncStatus
                 do {
                     try await client.sync(visit)
+                    try Task.checkCancellation()
                     status = .synced
                 } catch {
                     try Task.checkCancellation()
