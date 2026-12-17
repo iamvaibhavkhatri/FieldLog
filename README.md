@@ -2,7 +2,12 @@
 
 A two-screen SwiftUI app for logging shop visits without a connection. Save writes to SwiftData first. A visit can stay pending through a restart and upload later.
 
-[Watch the 39-second original offline walkthrough](Docs/FieldLog.mp4) · [Download MP4](https://raw.githubusercontent.com/iamvaibhavkhatri/FieldLog/main/Docs/FieldLog.mp4)
+## Screen recordings
+
+| Walkthrough | What to watch for |
+| --- | --- |
+| [Fresh install (30s)](Docs/FieldLog.mp4) · [Download MP4](https://raw.githubusercontent.com/iamvaibhavkhatri/FieldLog/main/Docs/FieldLog.mp4) | Save River Market offline, reopen the app and see the pending visit sync after reconnecting. |
+| [Visit history (24s)](Docs/VisitHistory.mp4) · [Download MP4](https://raw.githubusercontent.com/iamvaibhavkhatri/FieldLog/main/Docs/VisitHistory.mp4) | Expand earlier dates, add City Mart today and see the older section stay open while today’s totals update. |
 
 ## Run
 
@@ -49,7 +54,7 @@ make test
 
 Four Swift Testing cases cover reading a saved visit in a fresh context, grouping visits across midnight as new ones arrive, handling offline starts and interrupted uploads, and recovering an older visit after a failed upload without resending it after success. A scripted client makes the failure repeatable without sleeping.
 
-The walkthrough shows the original dashboard before dated sections were added. It was captured with a temporary UI test that verified the second visit was pending after relaunch and synced after reconnecting. Playback is sped up and the closing shot shows the same dashboard on a subsequent launch.
+Both recordings use the iPhone 17 simulator with shorter pauses. The first starts with an empty store and uses **Simulate Offline**. The second includes six sample visits across three previous dates. Sample data is confined to the recording build.
 
 Built with Xcode 26.6 and exercised on an iPhone 17 simulator running iOS 26.5. The deployment target is iOS 18.0. An iOS 18 runtime was unavailable locally.
 
