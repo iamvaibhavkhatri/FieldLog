@@ -10,10 +10,16 @@ struct VisitDashboardView: View {
         NavigationStack {
             List {
                 if model.isOffline {
-                    Label("Simulated offline. Visits are saved here and will sync when back online.",
-                          systemImage: "wifi.slash")
-                        .font(.subheadline)
-                        .listRowBackground(Color.orange.opacity(0.14))
+                    HStack(spacing: 12) {
+                        Image(systemName: "wifi.slash").foregroundStyle(.orange)
+                        VStack(alignment: .leading, spacing: 3) {
+                            Text("Simulated offline").font(.subheadline.weight(.semibold))
+                            Text("Saved locally. Sync resumes when online.")
+                                .font(.footnote).foregroundStyle(.secondary)
+                        }
+                    }
+                    .listRowInsets(EdgeInsets(top: 14, leading: 16, bottom: 14, trailing: 16))
+                    .listRowBackground(Color.orange.opacity(0.12))
                 } else if model.sync.storageError {
                     Button("Sync couldn’t access storage. Retry") { model.refresh() }
                 }
@@ -54,13 +60,22 @@ struct VisitDashboardView: View {
                 Button(action: logVisit) {
                     Label("Log visit", systemImage: "plus")
                         .font(.headline)
-                        .frame(maxWidth: .infinity, minHeight: 32)
+                        .foregroundStyle(.white)
+                        .frame(maxWidth: 440, minHeight: 54)
+                        .background(Color(red: 0.06, green: 0.34, blue: 0.82).gradient, in: Capsule())
+                        .contentShape(Capsule())
+                        .shadow(color: .blue.opacity(0.22), radius: 10, y: 5)
                 }
-                .buttonStyle(.borderedProminent)
-                .controlSize(.large)
-                .padding(.horizontal, 20)
+                .buttonStyle(.plain)
+                .padding(.horizontal, 24)
                 .padding(.vertical, 10)
-                .background(.bar)
+                .frame(maxWidth: .infinity)
+                .background {
+                    LinearGradient(colors: [.clear, Color(.systemGroupedBackground)],
+                                   startPoint: .top, endPoint: .bottom)
+                        .ignoresSafeArea(edges: .bottom)
+                        .allowsHitTesting(false)
+                }
             }
             .navigationTitle("Visits")
             .toolbar {
@@ -104,13 +119,16 @@ struct VisitDashboardView: View {
         return VStack(alignment: .leading, spacing: 16) {
             Label(model.log.today.id.formatted(.dateTime.weekday(.wide).day().month(.wide)), systemImage: "calendar")
                 .font(.subheadline.weight(.medium))
-            HStack(alignment: .top, spacing: 12) {
+            HStack(alignment: .top, spacing: 4) {
                 metric("Visits", counts.total)
+                Divider().overlay(.white.opacity(0.25))
                 metric("Synced", counts.synced)
+                Divider().overlay(.white.opacity(0.25))
                 metric("Pending", counts.pending)
             }
         }
-        .padding(20)
+        .padding(.vertical, 18)
+        .padding(.horizontal, 16)
         .foregroundStyle(.white)
         .background(LinearGradient(colors: [Color(red: 0.08, green: 0.24, blue: 0.59),
                                             Color(red: 0.13, green: 0.36, blue: 0.73)],
@@ -119,11 +137,11 @@ struct VisitDashboardView: View {
     }
 
     private func metric(_ title: String, _ count: Int) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
+        VStack(spacing: 3) {
             Text(count, format: .number).font(.title.bold())
             Text(title).font(.caption)
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
+        .frame(maxWidth: .infinity)
         .accessibilityElement(children: .combine)
     }
 }
