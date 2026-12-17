@@ -2,7 +2,7 @@
 
 A two-screen SwiftUI app for logging shop visits without a connection. Save writes to SwiftData first. A visit can stay pending through a restart and upload later.
 
-[Watch the 39-second simulator walkthrough](Docs/FieldLog.mp4) · [Download MP4](https://raw.githubusercontent.com/iamvaibhavkhatri/FieldLog/main/Docs/FieldLog.mp4)
+[Watch the 39-second original offline walkthrough](Docs/FieldLog.mp4) · [Download MP4](https://raw.githubusercontent.com/iamvaibhavkhatri/FieldLog/main/Docs/FieldLog.mp4)
 
 ## Run
 
@@ -13,6 +13,12 @@ make run
 ```
 
 The script prefers a booted iPhone. Set `DEVICE_ID` to select a specific simulator. You can also open `FieldLog.xcodeproj`, choose the shared FieldLog scheme and press Run.
+
+## Visit history
+
+Today stays open and the summary counts only today’s visits. Tap a previous date to expand or collapse its visits. Dates and shops are ordered newest first. Adding a visit keeps expanded dates open.
+
+<img src="Docs/Dashboard.png" width="300" alt="Today's synced visit above two visits from an expanded previous date">
 
 ## Try an outage
 
@@ -29,7 +35,7 @@ The local stub waits one second and acknowledges a visit. It sends nothing over 
 - **Shared** defines the value-type Visit and the VisitRepository contract. The features never read SwiftData objects.
 - **Core** owns navigation, the stub client, sync and persistence. SwiftDataVisitRepository maps VisitEntity to Visit, explicitly saves changes and rolls back a failed write. The form stays open if saving fails.
 
-The dashboard reads the current local calendar day, newest first. Sync reads every unsynced visit, oldest first, including prior days. The stored visits are the queue. Only the active upload ID lives in memory, so an interrupted upload remains eligible on restart.
+The dashboard groups visits by the start of each local calendar day. Sync reads every unsynced visit, oldest first, including prior days. The stored visits are the queue. Only the active upload ID lives in memory, so an interrupted upload remains eligible on restart.
 
 One worker handles uploads. A request made during a pass schedules another fetch. On transient failure the service retries after 2, 4 and 8 seconds, then waits for a new trigger. Saving, returning to the foreground, restoring simulated connectivity and pulling to refresh all trigger sync.
 
@@ -39,9 +45,9 @@ One worker handles uploads. A request made during a pass schedules another fetch
 make test
 ```
 
-Two Swift Testing cases cover reading a saved visit in a fresh context and recovering an older visit after a failed upload without resending it after success. A scripted client makes the failure repeatable without sleeping.
+Three Swift Testing cases cover reading a saved visit in a fresh context, grouping visits across midnight as new ones arrive, and recovering an older visit after a failed upload without resending it after success. A scripted client makes the failure repeatable without sleeping.
 
-The walkthrough was captured with a temporary UI test that verified the second visit was pending after relaunch and synced after reconnecting. Playback is sped up and the closing shot shows the same dashboard on a subsequent launch.
+The walkthrough shows the original dashboard before dated sections were added. It was captured with a temporary UI test that verified the second visit was pending after relaunch and synced after reconnecting. Playback is sped up and the closing shot shows the same dashboard on a subsequent launch.
 
 Built with Xcode 26.6 and exercised on an iPhone 17 simulator running iOS 26.5. The deployment target is iOS 18.0. An iOS 18 runtime was unavailable locally.
 
