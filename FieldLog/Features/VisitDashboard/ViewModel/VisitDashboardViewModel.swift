@@ -39,11 +39,7 @@ final class VisitDashboardViewModel {
     }
 
     private func updateSync() {
-        if network.isConnected == true && !simulateOffline {
-            sync.requestSync()
-        } else {
-            sync.pause()
-        }
+        sync.requestSync(isConnected: network.isConnected, simulateOffline: simulateOffline)
     }
 
     func refresh() {

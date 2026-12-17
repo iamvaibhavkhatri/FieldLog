@@ -27,7 +27,9 @@ Today stays open and the summary counts only today’s visits. Tap a previous da
 3. Terminate FieldLog and reopen it. The second visit should still say **Pending sync**.
 4. Turn off **Simulate Offline**. The same row should sync automatically. Pull down to request another pass.
 
-The local stub waits one second and acknowledges a visit. It sends nothing over the network. Airplane mode has no effect. The saved switch simulates an outage and pauses uploads, including across launches.
+On a phone, you can also leave **Simulate Offline** off and disable Wi-Fi and cellular data. Wait for **No network connection**, save a visit and restore either connection. Previously synced visits keep their status.
+
+FieldLog waits for iOS to report a usable network path through NWPathMonitor. Losing that path pauses uploads and retries. The simulation switch forces offline mode even if the device has a network path, including across launches. The local stub acknowledges after one second without sending any data. A usable path does not guarantee internet access or a reachable server, so Wi-Fi without upstream internet can still produce a simulated success.
 
 ## How it works
 
@@ -37,7 +39,7 @@ The local stub waits one second and acknowledges a visit. It sends nothing over 
 
 The dashboard groups visits by the start of each local calendar day. Sync reads every unsynced visit, oldest first, including prior days. The stored visits are the queue. Only the active upload ID lives in memory, so an interrupted upload remains eligible on restart.
 
-One worker handles uploads. A request made during a pass schedules another fetch. On transient failure the service retries after 2, 4 and 8 seconds, then waits for a new trigger. Saving, returning to the foreground, restoring simulated connectivity and pulling to refresh all trigger sync.
+One worker handles uploads. A request made during a pass schedules another fetch. On transient failure the service retries after 2, 4 and 8 seconds, then waits for a new trigger. Saving, returning to the foreground, restoring connectivity and pulling to refresh all trigger sync.
 
 ## Verification
 
@@ -45,7 +47,7 @@ One worker handles uploads. A request made during a pass schedules another fetch
 make test
 ```
 
-Three Swift Testing cases cover reading a saved visit in a fresh context, grouping visits across midnight as new ones arrive, and recovering an older visit after a failed upload without resending it after success. A scripted client makes the failure repeatable without sleeping.
+Four Swift Testing cases cover reading a saved visit in a fresh context, grouping visits across midnight as new ones arrive, handling offline starts and interrupted uploads, and recovering an older visit after a failed upload without resending it after success. A scripted client makes the failure repeatable without sleeping.
 
 The walkthrough shows the original dashboard before dated sections were added. It was captured with a temporary UI test that verified the second visit was pending after relaunch and synced after reconnecting. Playback is sped up and the closing shot shows the same dashboard on a subsequent launch.
 
