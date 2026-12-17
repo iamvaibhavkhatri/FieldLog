@@ -13,9 +13,18 @@ struct VisitDashboardView: View {
             List {
                 if model.loadFailed {
                     Button("Couldn’t load visits. Try again") { model.reload() }
+                } else if model.visits.isEmpty {
+                    ContentUnavailableView("No visits yet", systemImage: "storefront",
+                                           description: Text("Your visits will appear here as you log them."))
+                        .listRowBackground(Color.clear)
                 } else {
-                    ForEach(model.visits) { visit in
-                        VisitRowView(visit: visit)
+                    summary
+                        .listRowInsets(EdgeInsets())
+                        .listRowBackground(Color.clear)
+                    Section("Visit log") {
+                        ForEach(model.visits) { visit in
+                            VisitRowView(visit: visit)
+                        }
                     }
                 }
             }
@@ -28,5 +37,33 @@ struct VisitDashboardView: View {
                 model.reload()
             }
         }
+    }
+
+    private var summary: some View {
+        let counts = VisitSummary(visits: model.visits)
+        return VStack(alignment: .leading, spacing: 16) {
+            Label(model.date.formatted(.dateTime.weekday(.wide).day().month(.wide)), systemImage: "calendar")
+                .font(.subheadline.weight(.medium))
+            HStack(alignment: .top, spacing: 12) {
+                metric("Visits", counts.total)
+                metric("Synced", counts.synced)
+                metric("Pending", counts.pending)
+            }
+        }
+        .padding(20)
+        .foregroundStyle(.white)
+        .background(LinearGradient(colors: [Color(red: 0.08, green: 0.24, blue: 0.59),
+                                            Color(red: 0.13, green: 0.36, blue: 0.73)],
+                                   startPoint: .topLeading, endPoint: .bottomTrailing),
+                    in: RoundedRectangle(cornerRadius: 20))
+    }
+
+    private func metric(_ title: String, _ count: Int) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(count, format: .number).font(.title.bold())
+            Text(title).font(.caption)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .combine)
     }
 }
